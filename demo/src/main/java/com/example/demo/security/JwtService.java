@@ -19,7 +19,8 @@ public class JwtService {
 
     private final SecretKey key =
             Keys.hmacShaKeyFor(
-                    SECRET_KEY.getBytes(StandardCharsets.UTF_8));
+                    SECRET_KEY.getBytes(
+                            StandardCharsets.UTF_8));
 
     public String generateToken(String username) {
 
@@ -36,30 +37,36 @@ public class JwtService {
 
     public String extractUsername(String token) {
 
-        Claims claims =
-                Jwts.parser()
-                        .verifyWith(key)
-                        .build()
-                        .parseSignedClaims(token)
-                        .getPayload();
-
-        return claims.getSubject();
+        return extractClaims(token)
+                .getSubject();
     }
 
-    public boolean isTokenValid(String token) {
+    public boolean isTokenValid(
+            String token,
+            String username) {
 
-        try {
+        String tokenUsername =
+                extractUsername(token);
 
-            Jwts.parser()
-                    .verifyWith(key)
-                    .build()
-                    .parseSignedClaims(token);
+        return tokenUsername.equals(username)
+                && !isTokenExpired(token);
+    }
 
-            return true;
+    private boolean isTokenExpired(
+            String token) {
 
-        } catch (Exception e) {
+        return extractClaims(token)
+                .getExpiration()
+                .before(new Date());
+    }
 
-            return false;
-        }
+    private Claims extractClaims(
+            String token) {
+
+        return Jwts.parser()
+                .verifyWith(key)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
     }
 }
