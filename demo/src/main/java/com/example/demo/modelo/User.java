@@ -24,7 +24,8 @@ public class User {
         return username;
     }
 
-    public void setUsername(String username) {
+    public void setUsername(
+            String username) {
         this.username = username;
     }
 
@@ -32,7 +33,8 @@ public class User {
         return password;
     }
 
-    public void setPassword(String password) {
+    public void setPassword(
+            String password) {
         this.password = password;
     }
 
@@ -40,7 +42,8 @@ public class User {
         return role;
     }
 
-    public void setRole(String role) {
+    public void setRole(
+            String role) {
         this.role = role;
     }
 }
