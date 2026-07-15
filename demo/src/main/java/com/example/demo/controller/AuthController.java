@@ -25,37 +25,29 @@ public class AuthController {
     private JwtService jwtService;
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(
-            @RequestBody LoginRequest request) {
+        public ResponseEntity<?> login(@RequestBody LoginRequest request) {
 
-        Optional<User> user =
-                userDao.findByUsername(
-                        request.getUsername());
+        Optional<User> user = userDao.findByUsername(request.getUsername());
 
-        if (user.isEmpty()) {
+                if (user.isEmpty()) {
+                         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                        .body("Usuario no encontrado");
+                }
 
-            return ResponseEntity
-                    .status(HttpStatus.UNAUTHORIZED)
-                    .body("Usuario no encontrado");
+                if (!user.get().getPassword().equals(request.getPassword())) {
+                        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                        .body("Contraseña incorrecta");
+                }
+
+                if (!user.get().getRole().equalsIgnoreCase("ADMIN")) {
+                        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                        .body("Solo los administradores pueden acceder a este sistema");
+                }
+
+                String token = jwtService.generateToken(user.get().getUsername());
+
+                return ResponseEntity.ok(
+                    new LoginResponse(token, user.get().getRole())
+                );
         }
-
-        if (!user.get().getPassword()
-                .equals(request.getPassword())) {
-
-            return ResponseEntity
-                    .status(HttpStatus.UNAUTHORIZED)
-                    .body("Contraseña incorrecta");
-        }
-
-        String token =
-                jwtService.generateToken(
-                        user.get().getUsername());
-
-        return ResponseEntity.ok(
-                new LoginResponse(
-                        token,
-                        user.get().getRole()
-                )
-        );
-    }
 }
