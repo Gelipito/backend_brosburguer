@@ -26,21 +26,21 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<?> login(
-            @RequestBody LoginRequest request){
+            @RequestBody LoginRequest request) {
 
         Optional<User> user =
                 userDao.findByUsername(
                         request.getUsername());
 
-        if(user.isEmpty()){
+        if (user.isEmpty()) {
 
             return ResponseEntity
                     .status(HttpStatus.UNAUTHORIZED)
                     .body("Usuario no encontrado");
         }
 
-        if(!user.get().getPassword()
-                .equals(request.getPassword())){
+        if (!user.get().getPassword()
+                .equals(request.getPassword())) {
 
             return ResponseEntity
                     .status(HttpStatus.UNAUTHORIZED)
@@ -52,6 +52,10 @@ public class AuthController {
                         user.get().getUsername());
 
         return ResponseEntity.ok(
-                new LoginResponse(token));
+                new LoginResponse(
+                        token,
+                        user.get().getRole()
+                )
+        );
     }
 }
