@@ -13,6 +13,7 @@ import lombok.*;
 public class ProductIngredient {
 
     @Id
+    
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
